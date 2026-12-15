@@ -8,5 +8,5 @@ public record ProductoDto(
     string? Descripcion,
     decimal Precio,
     TipoCategoria Categoria,
-    bool Disponible = true
+    bool Disponible
 );

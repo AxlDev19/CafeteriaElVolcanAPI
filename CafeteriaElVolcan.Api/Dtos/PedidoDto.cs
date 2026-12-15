@@ -8,5 +8,5 @@ public record PedidoDto(
     DateTime Fecha,
     EstadoPedido Estado,
     decimal Total,
-    List<ItemPedidoDto> Pedidos
+    List<ItemPedidoDto> Items
 );

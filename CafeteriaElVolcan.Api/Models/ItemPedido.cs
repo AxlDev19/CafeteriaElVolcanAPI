@@ -1,6 +1,5 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿namespace CafeteriaElVolcan.Api.Models;
 
-namespace CafeteriaElVolcan.Api.Models;
 public class ItemPedido
 {
     public int ProductoId { get; set; }

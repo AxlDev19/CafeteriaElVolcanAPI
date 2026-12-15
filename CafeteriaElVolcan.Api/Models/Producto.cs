@@ -2,6 +2,7 @@
 using System.ComponentModel.DataAnnotations;
 
 namespace CafeteriaElVolcan.Api.Models;
+
 public class Producto
 {
     public int Id { get; set; }

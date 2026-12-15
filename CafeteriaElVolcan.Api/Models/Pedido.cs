@@ -1,7 +1,7 @@
 ﻿using CafeteriaElVolcan.Api.Enums;
-using CafeteriaElVolcan.Api.Models;
 
 namespace CafeteriaElVolcan.Api.Models;
+
 public class Pedido
 {
     public int Id { get; set; }
@@ -9,5 +9,5 @@ public class Pedido
     public DateTime Fecha { get; set; }
     public EstadoPedido Estado { get; set; }
     public List<ItemPedido> Items { get; set; } = new();
-    public decimal Total { get; set; } = 0;
+    public decimal Total { get; set; };
 }

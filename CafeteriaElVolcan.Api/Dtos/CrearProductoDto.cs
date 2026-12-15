@@ -6,7 +6,7 @@ namespace CafeteriaElVolcan.Api.Dtos;
 public record CrearProductoDto(
     [Required(ErrorMessage = "El nombre del producto no puede quedar vacío")]
     [MaxLength(60, ErrorMessage = "El nombre no puede contener más de 60 caracteres")]
-    string Nombre,    
+    string Nombre,
 
     string? Descripcion,
 
