@@ -4,10 +4,10 @@ using System.ComponentModel.DataAnnotations;
 namespace CafeteriaElVolcan.Api.Models;
 public class Producto
 {
-    int Id { get; set; }
-    string Nombre { get; set; } = string.Empty;
-    string? Descripcion { get; set; }
-    decimal Precio { get; set; }
-    TipoCategoria Categoria { get; set; }
-    bool Disponible { get; set; } = true;
+    public int Id { get; set; }
+    public string Nombre { get; set; } = string.Empty;
+    public string? Descripcion { get; set; }
+    public decimal Precio { get; set; }
+    public TipoCategoria Categoria { get; set; }
+    public bool Disponible { get; set; } = true;
 }
