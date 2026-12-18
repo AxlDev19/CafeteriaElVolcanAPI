@@ -9,5 +9,5 @@ public class Pedido
     public DateTime Fecha { get; set; }
     public EstadoPedido Estado { get; set; }
     public List<ItemPedido> Items { get; set; } = new();
-    public decimal Total { get; set; };
+    public decimal Total { get; set; }
 }
