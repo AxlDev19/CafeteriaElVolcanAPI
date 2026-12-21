@@ -6,6 +6,7 @@ namespace CafeteriaElVolcan.Api.Repositories;
 public class PedidoRepository : IPedidoRepository
 {
     private readonly List<Pedido> _pedidos = new();
+    private int _siguiente = 1;
 
     public List<Pedido> ObtenerTodos()
     {
@@ -18,33 +19,26 @@ public class PedidoRepository : IPedidoRepository
         return pedido;
     }
 
-    public Pedido Agregar(string nombre_cliente, List<ItemPedido> items)
+    public Pedido Agregar(Pedido pedido)
     {
-        var id = _pedidos.Capacity == 0 ? 1 : _pedidos.Max(p => p.Id);
-        var pedido = new Pedido
-        {
-            Id = id,
-            NombreCliente = nombre_cliente,
-            Fecha = DateTime.Now,
-            Estado = EstadoPedido.Pendiente,
-            Items = items,
-            Total = items.Capacity == 0 ? 0 : items.Sum(i => i.PrecioUnitario * i.Cantidad)
-        };
+        var id = _siguiente++;
+        pedido.Id = id;
         _pedidos.Add(pedido);
         return pedido;
     }
 
-    public bool Actualizar(int id, string nombre_cliente, EstadoPedido estado, List<ItemPedido> items)
+    public bool Actualizar(Pedido pedido)
     {
-        var pedido = ObtenerPorId(id);
-        if(pedido is null)
+        var pedidoEncontrado = ObtenerPorId(pedido.Id);
+        if(pedidoEncontrado is null)
         {
             return false;
         }
-        pedido.NombreCliente = nombre_cliente;
-        pedido.Estado = estado;
-        pedido.Items = items;
-        pedido.Total = items.Capacity == 0 ? 0 : items.Sum(i => i.PrecioUnitario * i.Cantidad);
+        pedidoEncontrado.NombreCliente = pedido.NombreCliente;
+        pedidoEncontrado.Fecha = pedido.Fecha;
+        pedidoEncontrado.Estado = pedido.Estado;
+        pedidoEncontrado.Items = pedido.Items;
+        pedidoEncontrado.Total = pedido.Total;
         return true;
     }
 }

@@ -7,7 +7,7 @@ public interface IProductoRepository
 {
     public List<Producto> ObtenerTodos();
     public Producto? ObtenerPorId(int id);
-    public Producto Agregar(string nombre, string descripcion, decimal precio, TipoCategoria categoria);
-    public bool Actualizar(int id, string nombre, string descripcion, decimal precio, TipoCategoria categoria, bool disponible);
+    public Producto Agregar(Producto producto);
+    public bool Actualizar(Producto producto);
     public bool Eliminar(int id);
 }

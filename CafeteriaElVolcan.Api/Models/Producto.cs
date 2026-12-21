@@ -1,5 +1,4 @@
 ﻿using CafeteriaElVolcan.Api.Enums;
-using System.ComponentModel.DataAnnotations;
 
 namespace CafeteriaElVolcan.Api.Models;
 

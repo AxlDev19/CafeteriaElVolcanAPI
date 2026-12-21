@@ -1,4 +1,5 @@
 ﻿using CafeteriaElVolcan.Api.Enums;
+using CafeteriaElVolcan.Api.Exceptions;
 using CafeteriaElVolcan.Api.Models;
 
 namespace CafeteriaElVolcan.Api.Repositories;
@@ -6,6 +7,7 @@ namespace CafeteriaElVolcan.Api.Repositories;
 public class ProductoRepository : IProductoRepository
 {
     private readonly List<Producto> _productos = new();
+    private int _siguiente = 1;
 
     public List<Producto> ObtenerTodos()
     {
@@ -18,34 +20,26 @@ public class ProductoRepository : IProductoRepository
         return producto;
     }
 
-    public Producto Agregar(string nombre, string descripcion, decimal precio, TipoCategoria categoria)
+    public Producto Agregar(Producto producto)
     {
-        var id = _productos.Capacity == 0 ? 1 : _productos.Max(p => p.Id) + 1;
-        var producto = new Producto
-        {
-            Id = id,
-            Nombre = nombre,
-            Descripcion = descripcion,
-            Precio = precio,
-            Categoria = categoria
-        };
+        var id = _siguiente++;
+        producto.Id = id;
         _productos.Add(producto);
         return producto;
     }
 
-    public bool Actualizar(int id, string nombre, string descripcion, decimal precio, TipoCategoria categoria, bool disponible)
+    public void Actualizar(Producto producto)
     {
-        var producto = ObtenerPorId(id);
-        if(producto is null)
+        var productoEncontrado = ObtenerPorId(producto.Id);
+        if(productoEncontrado is null)
         {
-            return false;
+            throw new RecursoNoEncontradoException("Error: No se ha podido actualizar debido a que el producto no fue encontrado o no existe");
         }
-        producto.Nombre = nombre;
-        producto.Descripcion = descripcion;
-        producto.Precio = precio;
-        producto.Categoria = categoria;
-        producto.Disponible = disponible;
-        return true;
+        productoEncontrado.Nombre = producto.Nombre;
+        productoEncontrado.Descripcion = producto.Descripcion;
+        productoEncontrado.Precio = producto.Precio;
+        productoEncontrado.Categoria = producto.Categoria;
+        productoEncontrado.Disponible = producto.Disponible;
     }
 
     public bool Eliminar(int id)

@@ -7,6 +7,6 @@ public interface IPedidoRepository
 {
     public List<Pedido> ObtenerTodos();
     public Pedido? ObtenerPorId(int id);
-    public Pedido Agregar(string nombre_cliente, List<ItemPedido> items);
-    public bool Actualizar(int id, string nombre_cliente, EstadoPedido estado, List<ItemPedido> items);
+    public Pedido Agregar(Pedido pedido);
+    public bool Actualizar(Pedido pedido);
 }
