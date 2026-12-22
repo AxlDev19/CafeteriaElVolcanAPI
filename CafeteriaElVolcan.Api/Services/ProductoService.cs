@@ -8,74 +8,94 @@ namespace CafeteriaElVolcan.Api.Services;
 
 public class ProductoService : IProductoService
 {
-    private readonly IProductoRepository _repository;
+    private readonly IProductoRepository _productoRepository;
     private readonly IPedidoRepository _pedidoRepository;
 
-    public ProductoService(IProductoRepository repository, IPedidoRepository pedidoRepository)
+    public ProductoService(IProductoRepository productoRepository, IPedidoRepository pedidoRepository)
     {
-        _repository = repository;
+        _productoRepository = productoRepository;
         _pedidoRepository = pedidoRepository;
     }
 
-    public List<Producto> ObtenerTodos(TipoCategoria? categoria, bool? soloDisponibles)
-    {
-        bool disponible = soloDisponibles ?? true;
+    public List<ProductoDto> ObtenerTodos(TipoCategoria? categoria, bool? soloDisponibles)
+    {        
         if (categoria is not null)
         {
-            return _repository.ObtenerTodos()
-                .Where(p => p.Categoria == categoria)
-                .Where(p => p.Disponible == disponible)
-                .ToList();
+            if(soloDisponibles is not null)
+            {
+                return _productoRepository.ObtenerTodos()
+                    .Where(p => p.Categoria == categoria)
+                    .Where(p => p.Disponible == soloDisponibles)
+                    .Select(p => ADto(p))
+                    .ToList();
+            }
+            else
+            {
+                return _productoRepository.ObtenerTodos()
+                    .Where(p => p.Categoria == categoria)
+                    .Select(p => ADto(p))
+                    .ToList();
+            }
         }
-        return _repository.ObtenerTodos()
-            .Where(p => p.Disponible == disponible)
-            .ToList();
+        else
+        {
+            if (soloDisponibles is not null)
+            {
+                return _productoRepository.ObtenerTodos()
+                    .Where(p => p.Disponible == soloDisponibles)
+                    .Select(p => ADto(p))
+                    .ToList();
+            }
+            else
+            {
+                return _productoRepository.ObtenerTodos()
+                    .Select(p => ADto(p))
+                    .ToList();
+            }
+        }
     }
 
-    public Producto? ObtenerPorId(int id)
+    public ProductoDto? ObtenerPorId(int id)
     {
-        var producto = _repository.ObtenerPorId(id);
+        var producto = _productoRepository.ObtenerPorId(id);
         if(producto is null)
         {
-            throw new RecursoNoEncontradoException("Error 404: El producto no fue encontrado o no existe");
+            throw new RecursoNoEncontradoException("Error: El producto no fue encontrado o no existe");
         }
-        return producto;
+        return ADto(producto);
     }
 
-    public Producto Crear(CrearProductoDto dto)
+    public ProductoDto Crear(CrearProductoDto dto)
     {
         var producto = AEntidad(dto);
-        _repository.Agregar(producto);
-        return producto;
+        _productoRepository.Agregar(producto);
+        return ADto(producto);
     }
 
-    public void Actualizar(Producto producto)
+    public void Actualizar(int id, ActualizarProductoDto dto)
     {
-        if (string.IsNullOrEmpty(producto.Nombre.Trim()))
+        var productoEncontrado = _productoRepository.ObtenerPorId(id);
+        if (productoEncontrado is null)
         {
-            throw new DatosInvalidosException("Error 400: el nombre no puede quedar vacío");
+            throw new RecursoNoEncontradoException("Error: No se ha podido actualizar debido a que el producto no fue encontrado o no existe");
         }
-        if (producto.Nombre.Trim().Length > 60)
-        {
-            throw new DatosInvalidosException("Error 400: el nombre no puede contener más 60 caracteres");
-        }
-        if(producto.Precio < 0.01m || producto.Precio > 500m)
-        {
-            throw new DatosInvalidosException("Error 400: el precio debe estar en el rango 0.01 a 500");
-        }
-        _repository.Actualizar(producto);
+        _productoRepository.Actualizar(productoEncontrado);
     }
 
-    public bool Eliminar(int id)
+    public void Eliminar(int id)
     {
         var pedidos = _pedidoRepository.ObtenerTodos();
         var enUso = pedidos.Where(p => p.Items.Any(producto => producto.ProductoId == id))
             .Any(p => p.Estado == EstadoPedido.Pendiente || p.Estado == EstadoPedido.EnPreparacion);
         if (enUso)
         {
-            throw new ReglaDeNegocioException("Error 409: no se ha podido eliminar el producto debido a que se está siendo uso en un pedido");
+            throw new ReglaDeNegocioException("Error: no se ha podido eliminar el producto debido a que se está usando en un pedido");
         }
-        return _repository.Eliminar(id);
+        if (_productoRepository.ObtenerPorId(id) is null)
+        {
+            throw new RecursoNoEncontradoException("Error: no se ha podido eliminar el producto porque no fue encontrado o no existe");
+        }
+        _productoRepository.Eliminar(id);
     }
 
     private Producto AEntidad(CrearProductoDto dto)
@@ -89,5 +109,18 @@ public class ProductoService : IProductoService
             Disponible = dto.Disponible
         };
         return producto;
+    }
+
+    private ProductoDto ADto(Producto producto)
+    {
+        var dto = new ProductoDto(
+            producto.Id,
+            producto.Nombre,
+            producto.Descripcion,
+            producto.Precio,
+            producto.Categoria,
+            producto.Disponible
+        );
+        return dto;
     }
 }

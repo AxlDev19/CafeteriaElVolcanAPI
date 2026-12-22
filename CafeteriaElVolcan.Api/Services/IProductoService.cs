@@ -6,9 +6,9 @@ namespace CafeteriaElVolcan.Api.Services;
 
 public interface IProductoService
 {
-    public List<Producto> ObtenerTodos(TipoCategoria? categoria, bool? soloDisponibles);
-    public Producto? ObtenerPorId(int id);
-    public Producto Crear(CrearProductoDto dto);
-    public void Actualizar(Producto producto);
-    public bool Eliminar(int id);    
+    public List<ProductoDto> ObtenerTodos(TipoCategoria? categoria, bool? soloDisponibles);
+    public ProductoDto? ObtenerPorId(int id);
+    public ProductoDto Crear(CrearProductoDto dto);
+    public void Actualizar(int id, ActualizarProductoDto dto);
+    public void Eliminar(int id);    
 }

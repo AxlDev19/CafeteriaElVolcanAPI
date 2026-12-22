@@ -1,6 +1,4 @@
-﻿using CafeteriaElVolcan.Api.Enums;
-using CafeteriaElVolcan.Api.Exceptions;
-using CafeteriaElVolcan.Api.Models;
+﻿using CafeteriaElVolcan.Api.Models;
 
 namespace CafeteriaElVolcan.Api.Repositories;
 
@@ -31,25 +29,16 @@ public class ProductoRepository : IProductoRepository
     public void Actualizar(Producto producto)
     {
         var productoEncontrado = ObtenerPorId(producto.Id);
-        if(productoEncontrado is null)
-        {
-            throw new RecursoNoEncontradoException("Error: No se ha podido actualizar debido a que el producto no fue encontrado o no existe");
-        }
         productoEncontrado.Nombre = producto.Nombre;
         productoEncontrado.Descripcion = producto.Descripcion;
         productoEncontrado.Precio = producto.Precio;
         productoEncontrado.Categoria = producto.Categoria;
-        productoEncontrado.Disponible = producto.Disponible;
+        productoEncontrado.Disponible = producto.Disponible;        
     }
 
-    public bool Eliminar(int id)
+    public void Eliminar(int id)
     {
         var producto = ObtenerPorId(id);
-        if(producto is null)
-        {
-            return false;
-        }
-        _productos.Remove(producto);
-        return true;
+        _productos.Remove(producto);        
     }
 }

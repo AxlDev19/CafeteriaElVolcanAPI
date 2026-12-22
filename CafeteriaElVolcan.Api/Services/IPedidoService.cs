@@ -6,6 +6,8 @@ namespace CafeteriaElVolcan.Api.Services;
 
 public interface IPedidoService
 {
-    public Pedido Crear(CrearPedidoDto dto);
-    public void CambiarEstado(int id, EstadoPedido estado);
+    public List<PedidoDto> ObtenerTodos(EstadoPedido? estado);
+    public PedidoDto ObtenerPorId(int id);
+    public PedidoDto Crear(CrearPedidoDto dto);
+    public void CambiarEstado(int id, EstadoPedido nuevoEstado);
 }

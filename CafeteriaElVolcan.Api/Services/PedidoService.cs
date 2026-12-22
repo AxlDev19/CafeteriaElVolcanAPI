@@ -8,37 +8,67 @@ namespace CafeteriaElVolcan.Api.Services;
 
 public class PedidoService : IPedidoService
 {
-    private readonly IPedidoRepository _pedidos;
-    private readonly IProductoRepository _productos;
+    private readonly IPedidoRepository _pedidosRepository;
+    private readonly IProductoRepository _productosRepository;
 
-    public PedidoService(IPedidoRepository pedidos, IProductoRepository productos)
+    public PedidoService(IPedidoRepository pedidosRepository, IProductoRepository productosRepository)
     {
-        _pedidos = pedidos;
-        _productos = productos;
+        _pedidosRepository = pedidosRepository;
+        _productosRepository = productosRepository;
     }
 
-    public Pedido Crear(CrearPedidoDto dto)
+    public List<PedidoDto> ObtenerTodos(EstadoPedido? estado)
+    {
+        if(estado is not null)
+        {
+            return _pedidosRepository.ObtenerTodos()
+                .Where(p => p.Estado == estado)
+                .OrderByDescending(p => p.Fecha)
+                .Select(p => ADto(p))
+                .ToList();
+        }
+        else
+        {
+            return _pedidosRepository.ObtenerTodos()
+                .OrderByDescending(p => p.Fecha)
+                .Select(p => ADto(p))
+                .ToList();
+        }
+    }
+
+    public PedidoDto ObtenerPorId(int id)
+    {
+        var pedido = _pedidosRepository.ObtenerPorId(id);
+        if(pedido is null)
+        {
+            throw new RecursoNoEncontradoException("Error: el pedido no fue encontrado o no existe");
+        }
+        return ADto(pedido);
+    }
+
+    public PedidoDto Crear(CrearPedidoDto dto)
     {
         if(dto.Items.Count == 0)
         {
-            throw new DatosInvalidosException("Error 400: no se ha podido crear el pedido debido a que no hay productos");
+            throw new DatosInvalidosException("Error: no se ha podido crear el pedido debido a que no hay productos");
         }
         var pedido = AEntidad(dto);
-        foreach(CrearItemPedidoDto producto in dto.Items){
-            if(_productos.ObtenerPorId(producto.ProductoId) is null)
+        foreach(CrearItemPedidoDto item in dto.Items){
+            var producto = _productosRepository.ObtenerPorId(item.ProductoId);
+            if (producto is null)
             {
-                throw new RecursoNoEncontradoException("Error 404: no se ha podido crear el pedido debido a que el producto seleccionado no fue encontrado o no existe");
+                throw new RecursoNoEncontradoException("Error: no se ha podido crear el pedido debido a que el producto seleccionado no fue encontrado o no existe");
             }
-            if (!_productos.ObtenerPorId(producto.ProductoId).Disponible)
+            if (!producto.Disponible)
             {
-                throw new ReglaDeNegocioException("Error 409: no se ha podido crear el pedido debido a que el producto seleccionado no está disponible");
+                throw new ReglaDeNegocioException("Error: no se ha podido crear el pedido debido a que el producto seleccionado no está disponible");
             }
             var itemPedido = new ItemPedido
             {
-                ProductoId = producto.ProductoId,
-                NombreProducto = _productos.ObtenerPorId(producto.ProductoId).Nombre,
-                PrecioUnitario = _productos.ObtenerPorId(producto.ProductoId).Precio,
-                Cantidad = producto.Cantidad
+                ProductoId = item.ProductoId,
+                NombreProducto = producto.Nombre,
+                PrecioUnitario = producto.Precio,
+                Cantidad = item.Cantidad
             };
             pedido.Items.Add(itemPedido);
         }
@@ -48,28 +78,29 @@ public class PedidoService : IPedidoService
             total += item.Cantidad * item.PrecioUnitario;
         }
         pedido.Total = total;
-        return pedido;
+        _pedidosRepository.Agregar(pedido);
+        return ADto(pedido);
     }
 
-    public void CambiarEstado(int id, EstadoPedido estado)
+    public void CambiarEstado(int id, EstadoPedido nuevoEstado)
     {
-        var pedido = _pedidos.ObtenerPorId(id);
+        var pedido = _pedidosRepository.ObtenerPorId(id);
         if (pedido is null)
         {
-            throw new RecursoNoEncontradoException("Error 404: no se ha podido cambiar el estado porque el pedido no fue encontrado o no existe");
+            throw new RecursoNoEncontradoException("Error: no se ha podido cambiar el estado porque el pedido no fue encontrado o no existe");
         }
-        if (Enum.IsDefined(estado))
+        if (!Enum.IsDefined(nuevoEstado))
         {
-            throw new DatosInvalidosException("Error 400: no se ha podido cambiar el estado porque el estado dado no existe");
+            throw new DatosInvalidosException("Error: no se ha podido cambiar el estado porque el estado dado no existe");
         }
-        pedido.Estado = (pedido.Estado, estado) switch
+        pedido.Estado = (pedido.Estado, nuevoEstado) switch
         {
             (EstadoPedido.Pendiente, EstadoPedido.EnPreparacion) => EstadoPedido.EnPreparacion,
             (EstadoPedido.EnPreparacion, EstadoPedido.Listo) => EstadoPedido.Listo,
             (EstadoPedido.Listo, EstadoPedido.Entregado) => EstadoPedido.Entregado,
             (EstadoPedido.Pendiente, EstadoPedido.Cancelado) => EstadoPedido.Cancelado,
-            _ => throw new ReglaDeNegocioException("Error 409: no se ha podido cambiar el estado porque el estado actual no es combatible con el nuevo estado")
-        };
+            _ => throw new ReglaDeNegocioException("Error: no se ha podido cambiar el estado porque el estado actual no es compatible con el nuevo estado")
+        };        
     }
 
     private Pedido AEntidad(CrearPedidoDto dto)
@@ -81,5 +112,18 @@ public class PedidoService : IPedidoService
             Estado = EstadoPedido.Pendiente
         };
         return pedido;
+    }
+
+    private PedidoDto ADto(Pedido pedido)
+    {
+        var dto = new PedidoDto(
+            pedido.Id,
+            pedido.NombreCliente,
+            pedido.Fecha,
+            pedido.Estado,
+            pedido.Total,
+            pedido.Items.Select(i => new ItemPedidoDto(i.ProductoId, i.NombreProducto, i.PrecioUnitario, i.Cantidad)).ToList()
+        );
+        return dto;
     }
 }
