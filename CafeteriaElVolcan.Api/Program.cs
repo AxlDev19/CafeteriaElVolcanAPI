@@ -1,3 +1,4 @@
+using CafeteriaElVolcan.Api.Exceptions;
 using CafeteriaElVolcan.Api.Repositories;
 using CafeteriaElVolcan.Api.Services;
 
@@ -11,12 +12,17 @@ builder.Services.AddSingleton<IPedidoRepository, PedidoRepository>();
 builder.Services.AddScoped<IProductoService, ProductoService>();
 builder.Services.AddScoped<IPedidoService, PedidoService>();
 
+builder.Services.AddExceptionHandler<InspectorDeErrores>();
+builder.Services.AddProblemDetails();
+
 var app = builder.Build();
 
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
 }
+
+app.UseExceptionHandler();
 
 app.UseHttpsRedirection();
 
