@@ -1,4 +1,5 @@
-﻿using CafeteriaElVolcan.Api.Models;
+﻿using CafeteriaElVolcan.Api.Dtos;
+using CafeteriaElVolcan.Api.Models;
 
 namespace CafeteriaElVolcan.Api.Repositories;
 
@@ -26,19 +27,21 @@ public class ProductoRepository : IProductoRepository
         return producto;
     }
 
-    public void Actualizar(Producto producto)
+    public void Actualizar(int id, ActualizarProductoDto dto)
     {
-        var productoEncontrado = ObtenerPorId(producto.Id);
-        productoEncontrado.Nombre = producto.Nombre;
-        productoEncontrado.Descripcion = producto.Descripcion;
-        productoEncontrado.Precio = producto.Precio;
-        productoEncontrado.Categoria = producto.Categoria;
-        productoEncontrado.Disponible = producto.Disponible;        
+        var productoEncontrado = ObtenerPorId(id);
+        if (productoEncontrado is null) return;        
+        productoEncontrado.Nombre = dto.Nombre;
+        productoEncontrado.Descripcion = dto.Descripcion;
+        productoEncontrado.Precio = dto.Precio;
+        productoEncontrado.Categoria = dto.Categoria;
+        productoEncontrado.Disponible = dto.Disponible;        
     }
 
     public void Eliminar(int id)
     {
         var producto = ObtenerPorId(id);
+        if (producto is null) return;       
         _productos.Remove(producto);        
     }
 }

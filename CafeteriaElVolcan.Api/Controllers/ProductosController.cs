@@ -1,13 +1,12 @@
 ﻿using CafeteriaElVolcan.Api.Dtos;
 using CafeteriaElVolcan.Api.Enums;
 using CafeteriaElVolcan.Api.Services;
-using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 
 namespace CafeteriaElVolcan.Api.Controllers;
 
 [ApiController]
-[Route("/api/[Controller]")]
+[Route("api/[controller]")]
 public class ProductosController : ControllerBase
 {
     private readonly IProductoService _productoService;
@@ -18,7 +17,7 @@ public class ProductosController : ControllerBase
     }
 
     [HttpGet]
-    public ActionResult<List<ProductoDto>> ObtenerTodos([FromQuery] TipoCategoria? categoria, [FromQuery] bool? soloDisponibles)
+    public ActionResult<List<ProductoDto>> ObtenerTodos(TipoCategoria? categoria, bool? soloDisponibles)
     {
         return Ok(_productoService.ObtenerTodos(categoria, soloDisponibles));
     }
@@ -33,9 +32,8 @@ public class ProductosController : ControllerBase
     [HttpPost]
     public ActionResult<ProductoDto> Crear(CrearProductoDto dto)
     {
-        var producto = _productoService.Crear(dto);
-        var productoDTO = new ProductoDto(producto.Id, producto.Nombre, producto.Descripcion, producto.Precio, producto.Categoria, producto.Disponible);
-        return CreatedAtAction(nameof(ObtenerPorId), new { id = producto.Id }, productoDTO);
+        var producto = _productoService.Crear(dto);        
+        return CreatedAtAction(nameof(ObtenerPorId), new { id = producto.Id }, producto);
     }
 
     [HttpPut("{id}")]

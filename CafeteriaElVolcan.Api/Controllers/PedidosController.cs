@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace CafeteriaElVolcan.Api.Controllers;
 
 [ApiController]
-[Route("/api/[Controller]")]
+[Route("api/[controller]")]
 public class PedidosController : ControllerBase
 {
     private readonly IPedidoService _pedidoService;
@@ -17,7 +17,7 @@ public class PedidosController : ControllerBase
     }
 
     [HttpGet]
-    public ActionResult<List<PedidoDto>> ObtenerTodos(EstadoPedido estado)
+    public ActionResult<List<PedidoDto>> ObtenerTodos(EstadoPedido? estado)
     {
         return Ok(_pedidoService.ObtenerTodos(estado));
     }
@@ -32,13 +32,12 @@ public class PedidosController : ControllerBase
     [HttpPost]
     public ActionResult<PedidoDto> Crear(CrearPedidoDto dto)
     {
-        var pedido = _pedidoService.Crear(dto);
-        var pedidoDTO = new PedidoDto(pedido.Id, pedido.NombreCliente, pedido.Fecha, pedido.Estado, pedido.Total, pedido.Items);
-        return CreatedAtAction(nameof(ObtenerPorId), new { id = pedido.Id }, pedidoDTO);
+        var pedido = _pedidoService.Crear(dto);        
+        return CreatedAtAction(nameof(ObtenerPorId), new { id = pedido.Id }, pedido);
     }
 
     [HttpPut("{id}/estado")]
-    public IActionResult CambiarEstado(int id, EstadoPedido nuevoEstado)
+    public IActionResult CambiarEstado(int id, CambiarEstadoPedidoDto nuevoEstado)
     {
         _pedidoService.CambiarEstado(id, nuevoEstado);
         return NoContent();

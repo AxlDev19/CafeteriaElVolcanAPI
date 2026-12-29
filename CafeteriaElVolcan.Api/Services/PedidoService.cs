@@ -19,21 +19,13 @@ public class PedidoService : IPedidoService
 
     public List<PedidoDto> ObtenerTodos(EstadoPedido? estado)
     {
-        if(estado is not null)
+        var pedidos = _pedidosRepository.ObtenerTodos();
+        if (estado is not null)
         {
-            return _pedidosRepository.ObtenerTodos()
-                .Where(p => p.Estado == estado)
-                .OrderByDescending(p => p.Fecha)
-                .Select(p => ADto(p))
+            pedidos = pedidos.Where(p => p.Estado == estado)
                 .ToList();
         }
-        else
-        {
-            return _pedidosRepository.ObtenerTodos()
-                .OrderByDescending(p => p.Fecha)
-                .Select(p => ADto(p))
-                .ToList();
-        }
+        return pedidos.OrderByDescending(p => p.Fecha).Select(p => ADto(p)).ToList();
     }
 
     public PedidoDto ObtenerPorId(int id)
@@ -82,18 +74,18 @@ public class PedidoService : IPedidoService
         return ADto(pedido);
     }
 
-    public void CambiarEstado(int id, EstadoPedido nuevoEstado)
+    public void CambiarEstado(int id, CambiarEstadoPedidoDto nuevoEstado)
     {
         var pedido = _pedidosRepository.ObtenerPorId(id);
         if (pedido is null)
         {
             throw new RecursoNoEncontradoException("Error: no se ha podido cambiar el estado porque el pedido no fue encontrado o no existe");
         }
-        if (!Enum.IsDefined(nuevoEstado))
+        if (!Enum.IsDefined(nuevoEstado.Estado))
         {
             throw new DatosInvalidosException("Error: no se ha podido cambiar el estado porque el estado dado no existe");
         }
-        pedido.Estado = (pedido.Estado, nuevoEstado) switch
+        pedido.Estado = (pedido.Estado, nuevoEstado.Estado) switch
         {
             (EstadoPedido.Pendiente, EstadoPedido.EnPreparacion) => EstadoPedido.EnPreparacion,
             (EstadoPedido.EnPreparacion, EstadoPedido.Listo) => EstadoPedido.Listo,

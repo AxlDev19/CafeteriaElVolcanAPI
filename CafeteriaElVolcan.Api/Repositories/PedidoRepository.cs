@@ -29,6 +29,7 @@ public class PedidoRepository : IPedidoRepository
     public void Actualizar(Pedido pedido)
     {
         var pedidoEncontrado = ObtenerPorId(pedido.Id);
+        if (pedidoEncontrado is null) return;
         pedidoEncontrado.NombreCliente = pedido.NombreCliente;
         pedidoEncontrado.Fecha = pedido.Fecha;
         pedidoEncontrado.Estado = pedido.Estado;

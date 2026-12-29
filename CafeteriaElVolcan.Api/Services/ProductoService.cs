@@ -18,44 +18,20 @@ public class ProductoService : IProductoService
     }
 
     public List<ProductoDto> ObtenerTodos(TipoCategoria? categoria, bool? soloDisponibles)
-    {        
+    {
+        var productos = _productoRepository.ObtenerTodos();
         if (categoria is not null)
         {
-            if(soloDisponibles is not null)
-            {
-                return _productoRepository.ObtenerTodos()
-                    .Where(p => p.Categoria == categoria)
-                    .Where(p => p.Disponible == soloDisponibles)
-                    .Select(p => ADto(p))
-                    .ToList();
-            }
-            else
-            {
-                return _productoRepository.ObtenerTodos()
-                    .Where(p => p.Categoria == categoria)
-                    .Select(p => ADto(p))
-                    .ToList();
-            }
+            productos = productos.Where(p => p.Categoria == categoria).ToList();            
         }
-        else
+        if(soloDisponibles == true)
         {
-            if (soloDisponibles is not null)
-            {
-                return _productoRepository.ObtenerTodos()
-                    .Where(p => p.Disponible == soloDisponibles)
-                    .Select(p => ADto(p))
-                    .ToList();
-            }
-            else
-            {
-                return _productoRepository.ObtenerTodos()
-                    .Select(p => ADto(p))
-                    .ToList();
-            }
+            productos = productos.Where(p => p.Disponible == soloDisponibles).ToList();
         }
+        return productos.Select(p => ADto(p)).ToList();
     }
 
-    public ProductoDto? ObtenerPorId(int id)
+    public ProductoDto ObtenerPorId(int id)
     {
         var producto = _productoRepository.ObtenerPorId(id);
         if(producto is null)
@@ -79,22 +55,22 @@ public class ProductoService : IProductoService
         {
             throw new RecursoNoEncontradoException("Error: No se ha podido actualizar debido a que el producto no fue encontrado o no existe");
         }
-        _productoRepository.Actualizar(productoEncontrado);
+        _productoRepository.Actualizar(id, dto);
     }
 
     public void Eliminar(int id)
     {
+        if (_productoRepository.ObtenerPorId(id) is null)
+        {
+            throw new RecursoNoEncontradoException("Error: no se ha podido eliminar el producto porque no fue encontrado o no existe");
+        }
         var pedidos = _pedidoRepository.ObtenerTodos();
         var enUso = pedidos.Where(p => p.Items.Any(producto => producto.ProductoId == id))
             .Any(p => p.Estado == EstadoPedido.Pendiente || p.Estado == EstadoPedido.EnPreparacion);
         if (enUso)
         {
             throw new ReglaDeNegocioException("Error: no se ha podido eliminar el producto debido a que se está usando en un pedido");
-        }
-        if (_productoRepository.ObtenerPorId(id) is null)
-        {
-            throw new RecursoNoEncontradoException("Error: no se ha podido eliminar el producto porque no fue encontrado o no existe");
-        }
+        }        
         _productoRepository.Eliminar(id);
     }
 
