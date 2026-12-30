@@ -54,6 +54,10 @@ public class ProductoService : IProductoService
 
     public void Actualizar(int id, ActualizarProductoDto dto)
     {
+        if (!Enum.IsDefined(dto.Categoria))
+        {
+            throw new DatosInvalidosException("Error: No se ha podido crear el producto debido a que la categoría no es válida");
+        }
         var productoEncontrado = _productoRepository.ObtenerPorId(id);
         if (productoEncontrado is null)
         {
