@@ -92,7 +92,8 @@ public class PedidoService : IPedidoService
             (EstadoPedido.Listo, EstadoPedido.Entregado) => EstadoPedido.Entregado,
             (EstadoPedido.Pendiente, EstadoPedido.Cancelado) => EstadoPedido.Cancelado,
             _ => throw new ReglaDeNegocioException("Error: no se ha podido cambiar el estado porque el estado actual no es compatible con el nuevo estado")
-        };        
+        };
+        _pedidosRepository.Actualizar(pedido);
     }
 
     private Pedido AEntidad(CrearPedidoDto dto)

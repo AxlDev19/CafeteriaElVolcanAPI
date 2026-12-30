@@ -26,7 +26,7 @@ public class ProductoService : IProductoService
         }
         if(soloDisponibles == true)
         {
-            productos = productos.Where(p => p.Disponible == soloDisponibles).ToList();
+            productos = productos.Where(p => p.Disponible).ToList();
         }
         return productos.Select(p => ADto(p)).ToList();
     }
@@ -43,6 +43,10 @@ public class ProductoService : IProductoService
 
     public ProductoDto Crear(CrearProductoDto dto)
     {
+        if (!Enum.IsDefined(dto.Categoria))
+        {
+            throw new DatosInvalidosException("Error: No se ha podido crear el producto debido a que la categoría no es válida");
+        }
         var producto = AEntidad(dto);
         _productoRepository.Agregar(producto);
         return ADto(producto);
@@ -55,7 +59,12 @@ public class ProductoService : IProductoService
         {
             throw new RecursoNoEncontradoException("Error: No se ha podido actualizar debido a que el producto no fue encontrado o no existe");
         }
-        _productoRepository.Actualizar(id, dto);
+        productoEncontrado.Nombre = dto.Nombre;
+        productoEncontrado.Descripcion = dto.Descripcion;
+        productoEncontrado.Precio = dto.Precio;
+        productoEncontrado.Categoria = dto.Categoria;
+        productoEncontrado.Disponible = dto.Disponible;
+        _productoRepository.Actualizar(productoEncontrado);
     }
 
     public void Eliminar(int id)

@@ -27,15 +27,11 @@ public class ProductoRepository : IProductoRepository
         return producto;
     }
 
-    public void Actualizar(int id, ActualizarProductoDto dto)
+    public void Actualizar(Producto producto)
     {
-        var productoEncontrado = ObtenerPorId(id);
-        if (productoEncontrado is null) return;        
-        productoEncontrado.Nombre = dto.Nombre;
-        productoEncontrado.Descripcion = dto.Descripcion;
-        productoEncontrado.Precio = dto.Precio;
-        productoEncontrado.Categoria = dto.Categoria;
-        productoEncontrado.Disponible = dto.Disponible;        
+        var productoEncontrado = ObtenerPorId(producto.Id);
+        if (productoEncontrado is null) return;
+        productoEncontrado = producto;
     }
 
     public void Eliminar(int id)
